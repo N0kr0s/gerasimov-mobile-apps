@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="horizontal"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Первый фрагмент (1 часть ширины) -->
+
+    <!-- Второй фрагмент (2 части ширины) -->
+    <fragment
+        android:id="@+id/first_fragment"
+        android:name="ru.mirea.gerasimovna.lesson3.FirstFragment"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1" />
+
+    <fragment
+        android:name="ru.mirea.gerasimovna.lesson3.SecondFragment"
+        android:id="@+id/second_fragment"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="2"/>
+
+</LinearLayout>
