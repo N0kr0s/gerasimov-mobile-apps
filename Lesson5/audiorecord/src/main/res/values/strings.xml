@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">AudioRecord</string>
+    <string name="play_button_text">Воспроизвести</string>
+    <string name="record_button_text">Начать запись</string>
+</resources>
