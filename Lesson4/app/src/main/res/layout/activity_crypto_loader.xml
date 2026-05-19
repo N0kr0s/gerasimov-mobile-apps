@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <EditText
+            android:id="@+id/etText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Введите текст"
+            android:minHeight="48dp"
+            android:inputType="text" />
+
+        <Button
+            android:id="@+id/btnCrypto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Зашифровать и расшифровать через Loader" />
+
+        <TextView
+            android:id="@+id/tvEncrypted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Зашифровано: (ожидание)"
+            android:textStyle="italic"
+            android:layout_marginTop="16dp"
+            android:textColor="#666666" />
+
+        <TextView
+            android:id="@+id/tvDecrypted"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Расшифровано: (ожидание)"
+            android:textStyle="bold"
+            android:layout_marginTop="12dp" />
+    </LinearLayout>
+</ScrollView>
