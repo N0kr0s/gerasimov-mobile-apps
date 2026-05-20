@@ -1,5 +1,6 @@
 package ru.mirea.gerasimovna.lesson4;
 
+
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -20,9 +21,11 @@ public class LooperActivity extends AppCompatActivity {
         binding = ActivityLooperBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        // Запускаем поток с Looper
         looperThread = new LooperThread();
         looperThread.start();
 
+        // Обработчик кнопки: отправляем данные в фоновый поток
         binding.btnSend.setOnClickListener(v -> {
             if (backgroundHandler == null) return;
             Message msg = backgroundHandler.obtainMessage();
@@ -34,23 +37,37 @@ public class LooperActivity extends AppCompatActivity {
         });
     }
 
+    // === ВНУТРЕННИЙ КЛАСС: ПОТОК С LOOPER ===
     private class LooperThread extends Thread {
         @Override
         public void run() {
+            // Подготавливаем очередь сообщений для этого потока
             Looper.prepare();
+
+            // Создаём Handler, который будет обрабатывать сообщения в этом потоке
             backgroundHandler = new Handler(Looper.myLooper()) {
                 @Override
                 public void handleMessage(Message msg) {
                     try {
+                        // Извлекаем данные из сообщения
                         int age = Integer.parseInt(msg.getData().getString("AGE"));
                         String job = msg.getData().getString("JOB");
-                        Thread.sleep(age * 1000L); // Задержка = возраст
+
+                        // Имитируем работу: спим (возраст) секунд
+                        Thread.sleep(age * 1000L);
+
+                        // Формируем результат
                         String res = "Вы работаете: " + job + ". Задержка выполнена.";
                         Log.d("LooperResult", res);
+
+                        // === ОБНОВЛЕНИЕ UI: ТОЛЬКО В ГЛАВНОМ ПОТОКЕ ===
                         runOnUiThread(() -> binding.tvLooperResult.setText(res));
-                    } catch (Exception e) { e.printStackTrace(); }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
                 }
             };
+            // Запускаем бесконечный цикл обработки сообщений
             Looper.loop();
         }
     }

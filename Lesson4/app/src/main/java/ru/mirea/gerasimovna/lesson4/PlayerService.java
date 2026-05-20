@@ -8,7 +8,6 @@ import android.content.Intent;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.IBinder;
-
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
@@ -20,33 +19,33 @@ public class PlayerService extends Service {
     public void onCreate() {
         super.onCreate();
 
-        // Создание канала уведомлений для Android 8.0+
+        // Создаём канал уведомлений (обязательно для Android 8.0+)
         createNotificationChannel();
 
-        // Инициализация MediaPlayer с аудиофайлом из res/raw/music.mp3
+        // Инициализируем MediaPlayer с аудиофайлом из res/raw/music.mp3
         mediaPlayer = MediaPlayer.create(this, R.raw.music);
-        mediaPlayer.setLooping(false); // Не повторять
+        mediaPlayer.setLooping(false); // Не повторять трек
 
-        // Создание уведомления
+        // Создаём уведомление для Foreground Service
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle("Music Player")
-                .setContentText("Game of thrones")
+                .setContentText("Game of thrones") // ← ВАШЕ название композиции!
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setStyle(new NotificationCompat.BigTextStyle()
                         .bigText("Играет: Game of thrones"));
 
-        // Запуск сервиса в переднем плане
+        // Запускаем сервис в переднем плане с уведомлением
         startForeground(1, builder.build());
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        // Запуск воспроизведения
+        // Запускаем воспроизведение
         if (mediaPlayer != null) {
             mediaPlayer.start();
 
-            // Обработчик окончания воспроизведения
+            // Когда трек закончится → убираем уведомление и останавливаем сервис
             mediaPlayer.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                 @Override
                 public void onCompletion(MediaPlayer mp) {
@@ -55,32 +54,29 @@ public class PlayerService extends Service {
                 }
             });
         }
-
-        return START_STICKY;
+        return START_STICKY; // Перезапустить сервис, если система его убьёт
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
-
-        // Остановка воспроизведения и освобождение ресурсов
+        // Освобождаем ресурсы: останавливаем уведомление и MediaPlayer
         if (mediaPlayer != null) {
             mediaPlayer.stop();
             mediaPlayer.release();
             mediaPlayer = null;
         }
-
         stopForeground(true);
     }
 
     @Nullable
     @Override
     public IBinder onBind(Intent intent) {
-        // Для этого задания не требуется
+        // Не поддерживаем привязку к сервису
         return null;
     }
 
-    // Создание канала уведомлений (требуется для Android 8.0+)
+    // Создаём канал уведомлений для Android 8.0+
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(

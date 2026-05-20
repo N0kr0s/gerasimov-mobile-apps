@@ -23,29 +23,34 @@ public class WorkManagerActivity extends AppCompatActivity {
         binding = ActivityWorkManagerBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        // Кнопка: запускаем задачу с ограничениями
         binding.btnRunWorker.setOnClickListener(v -> startWork());
     }
 
     private void startWork() {
+        // === НАСТРАИВАЕМ УСЛОВИЯ ЗАПУСКА ===
         Constraints constraints = new Constraints.Builder()
-                //.setRequiredNetworkType(NetworkType.UNMETERED)
-                .setRequiresCharging(true)
+                //.setRequiredNetworkType(NetworkType.UNMETERED) // Только при Wi-Fi (закомментировано для тестов)
+                .setRequiresCharging(true) // Только при зарядке
                 .build();
 
+        // Создаём разовую задачу с нашим Worker и ограничениями
         OneTimeWorkRequest workRequest = new OneTimeWorkRequest.Builder(UploadWorker.class)
                 .setConstraints(constraints)
                 .build();
 
         workId = workRequest.getId();
+        // Ставим задачу в очередь системы
         WorkManager.getInstance(this).enqueue(workRequest);
 
         binding.tvWorkStatus.setText("Задача поставлена в очередь");
         Log.d("WM", "Enqueued work ID: " + workId);
 
-        // Наблюдение за статусом выполнения
+        // Наблюдаем за статусом выполнения в реальном времени
         observeWorkStatus();
     }
 
+    // Наблюдатель за статусом задачи через LiveData
     private void observeWorkStatus() {
         WorkManager.getInstance(this)
                 .getWorkInfoByIdLiveData(workId)
@@ -55,26 +60,13 @@ public class WorkManagerActivity extends AppCompatActivity {
                         if (workInfo != null) {
                             String status;
                             switch (workInfo.getState()) {
-                                case ENQUEUED:
-                                    status = "В очереди...";
-                                    break;
-                                case RUNNING:
-                                    status = "Выполняется...";
-                                    break;
-                                case SUCCEEDED:
-                                    status = "✓ Выполнено успешно";
-                                    break;
-                                case FAILED:
-                                    status = "✗ Ошибка выполнения";
-                                    break;
-                                case BLOCKED:
-                                    status = "Ожидание условий...";
-                                    break;
-                                case CANCELLED:
-                                    status = "Отменено";
-                                    break;
-                                default:
-                                    status = "Неизвестный статус";
+                                case ENQUEUED: status = "В очереди..."; break;
+                                case RUNNING: status = "Выполняется..."; break;
+                                case SUCCEEDED: status = "✓ Выполнено успешно"; break;
+                                case FAILED: status = "✗ Ошибка выполнения"; break;
+                                case BLOCKED: status = "Ожидание условий..."; break;
+                                case CANCELLED: status = "Отменено"; break;
+                                default: status = "Неизвестный статус";
                             }
                             binding.tvWorkStatus.setText(status);
                             Log.d("WM", "Status: " + workInfo.getState());
@@ -86,6 +78,6 @@ public class WorkManagerActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        binding = null;
+        binding = null; // Защита от утечек памяти
     }
 }

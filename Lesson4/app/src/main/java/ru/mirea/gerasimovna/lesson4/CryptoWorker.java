@@ -15,19 +15,24 @@ public class CryptoWorker extends AsyncTaskLoader<String> {
         this.args = args;
     }
 
+    // Начинаем загрузку немедленно после создания
     @Override
     protected void onStartLoading() {
         forceLoad();
     }
 
+    // === ЭТОТ МЕТОД ВЫПОЛНЯЕТСЯ В ФОНОВОМ ПОТОКЕ ===
     @Override
     public String loadInBackground() {
         try {
+            // Извлекаем данные из Bundle
             byte[] encrypted = args.getByteArray("encrypted");
             byte[] keyBytes = args.getByteArray("key");
 
-            // Расшифровка в фоновом потоке
+            // Восстанавливаем ключ шифрования
             SecretKeySpec key = new SecretKeySpec(keyBytes, "AES");
+
+            // Дешифровка текста
             Cipher cipher = Cipher.getInstance("AES");
             cipher.init(Cipher.DECRYPT_MODE, key);
             byte[] decrypted = cipher.doFinal(encrypted);
